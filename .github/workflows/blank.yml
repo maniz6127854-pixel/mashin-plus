@@ -23,6 +23,16 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Prepare www directory
+        run: |
+          if [ ! -d "www" ]; then
+            mkdir -p www
+            cp -r screens images components tailwind.config.js www/ 2>/dev/null || true
+          fi
+          if [ ! -f "www/index.html" ]; then
+            printf '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=screens/home-garage/HomeGarage.html"></head><body></body></html>\n' > www/index.html
+          fi
+
       - name: Install Capacitor & Add Android
         run: |
           npm init -y
