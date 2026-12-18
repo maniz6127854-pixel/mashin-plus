@@ -25,13 +25,21 @@ jobs:
 
       - name: Prepare www directory
         run: |
-          if [ ! -d "www" ]; then
-            mkdir -p www
-            cp -r screens images components tailwind.config.js www/ 2>/dev/null || true
+          rm -rf www
+          mkdir -p www
+          SCREENS_DIR=$(find . -maxdepth 4 -type d -name "screens" -not -path "./www/*" -not -path "./android/*" -not -path "./node_modules/*" | head -n 1)
+          if [ -z "$SCREENS_DIR" ]; then
+            echo "ERROR: screens folder not found in repository!"
+            ls -la
+            exit 1
           fi
-          if [ ! -f "www/index.html" ]; then
-            printf '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=screens/home-garage/HomeGarage.html"></head><body></body></html>\n' > www/index.html
-          fi
+          BASE_DIR=$(dirname "$SCREENS_DIR")
+          cp -r "$BASE_DIR/screens" www/
+          [ -d "$BASE_DIR/images" ] && cp -r "$BASE_DIR/images" www/
+          [ -d "$BASE_DIR/components" ] && cp -r "$BASE_DIR/components" www/
+          [ -f "$BASE_DIR/tailwind.config.js" ] && cp "$BASE_DIR/tailwind.config.js" www/
+          printf '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=screens/home-garage/HomeGarage.html"></head><body></body></html>\n' > www/index.html
+          ls -la www/screens/home-garage/HomeGarage.html
 
       - name: Install Capacitor & Add Android
         run: |
