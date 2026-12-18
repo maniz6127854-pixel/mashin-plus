@@ -25,11 +25,14 @@ jobs:
 
       - name: Prepare www directory
         run: |
-          rm -rf www
-          mkdir -p www
-          SCREENS_DIR=$(find . -maxdepth 4 -type d -name "screens" -not -path "./www/*" -not -path "./android/*" -not -path "./node_modules/*" | head -n 1)
+          rm -rf www /tmp/extracted
+          mkdir -p www /tmp/extracted
+          for z in *.zip; do
+            [ -f "$z" ] && unzip -qo "$z" -d /tmp/extracted
+          done
+          SCREENS_DIR=$(find /tmp/extracted . -maxdepth 4 -type d -name "screens" -not -path "./www/*" -not -path "./android/*" -not -path "./node_modules/*" | head -n 1)
           if [ -z "$SCREENS_DIR" ]; then
-            echo "ERROR: screens folder not found in repository!"
+            echo "ERROR: screens folder not found!"
             ls -la
             exit 1
           fi
